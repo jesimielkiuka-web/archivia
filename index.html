@@ -3,50 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Archivia</title>
+<title>Archives</title>
 <style>
-  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(160deg,#0b1e3a,#12315e); font-family:Georgia,serif; color:white; text-align:center; padding:24px; box-sizing:border-box; }
-  .logo { font-size:64px; margin-bottom:8px; }
-  h1 { font-size:52px; margin:0; color:#e8c476; letter-spacing:2px; }
-  p { font-size:18px; color:#cfdcf0; max-width:320px; line-height:1.5; font-family:Arial,sans-serif; }
-  button { margin-top:24px; background:#e8c476; color:#0b1e3a; border:none; padding:16px 48px; font-size:18px; font-weight:bold; border-radius:30px; width:100%; max-width:320px; }
-  #compte { display:none; width:100%; max-width:320px; }
-  #compte h2 { color:#e8c476; font-size:30px; }
-  input { width:100%; padding:15px; margin:8px 0; border:none; border-radius:12px; font-size:16px; box-sizing:border-box; }
-  .lien { color:#e8c476; font-family:Arial,sans-serif; margin-top:18px; font-size:15px; }
+body{font-family:Arial,sans-serif;background:#f5f5f7;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.carte{background:white;padding:40px 30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);width:90%;max-width:380px;text-align:center}
+.logo{font-size:50px}
+h1{margin:10px 0}
+p{color:#666}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;font-size:16px}
+.btn{width:100%;padding:14px;background:#0071e3;color:white;border:none;border-radius:12px;font-size:16px;cursor:pointer;margin-top:10px}
+.lien{color:#0071e3;cursor:pointer;margin-top:15px;display:block}
+#message{margin-top:15px;font-size:14px}
+#compte{display:none}
 </style>
 </head>
 <body>
-  <div id="accueil">
-    <div class="logo">🗂️</div>
-    <h1>Archivia</h1>
-    <p>Tous vos documents importants, archivés en sécurité et retrouvés en quelques secondes.</p>
-    <button onclick="ouvrir()">Commencer</button>
-  </div>
+<div class="carte">
+<div class="logo">📁</div>
+<h1>Archives</h1>
 
-  <div id="compte">
-    <div class="logo">🗂️</div>
-    <h2 id="titre">Créer un compte</h2>
-    <input id="nom" type="text" placeholder="Votre nom">
-    <input type="email" placeholder="Votre e-mail">
-    <input type="password" placeholder="Mot de passe">
-    <button id="valider">Créer mon compte</button>
-    <div class="lien" id="bascule" onclick="basculer()">Déjà un compte ? Se connecter</div>
-  </div>
+<div id="accueil">
+<p>Bienvenue dans votre espace personnel.</p>
+<button class="btn" onclick="ouvrir()">Commencer</button>
+</div>
 
+<div id="compte">
+<h2 id="titre">Créer un compte</h2>
+<input id="nom" type="text" placeholder="Nom complet">
+<input id="email" type="email" placeholder="Adresse e-mail">
+<input id="motdepasse" type="password" placeholder="Mot de passe">
+<button class="btn" id="validateur" onclick="valider()">Créer mon compte</button>
+<div id="message"></div>
+<a class="lien" id="bascule" onclick="basculeur()">Déjà un compte ? Se connecter</a>
+</div>
+
+<div id="connecte" style="display:none">
+<p id="bienvenue"></p>
+<button class="btn" onclick="deconnexion()">Se déconnecter</button>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-  let modeCreation = true;
-  function ouvrir() {
-    document.getElementById('accueil').style.display = 'none';
-    document.getElementById('compte').style.display = 'block';
-  }
-  function basculer() {
-    modeCreation = !modeCreation;
-    document.getElementById('titre').textContent = modeCreation ? 'Créer un compte' : 'Se connecter';
-    document.getElementById('valider').textContent = modeCreation ? 'Créer mon compte' : 'Se connecter';
-    document.getElementById('nom').style.display = modeCreation ? 'block' : 'none';
-    document.getElementById('bascule').textContent = modeCreation ? 'Déjà un compte ? Se connecter' : "Pas encore de compte ? Créer un compte";
-  }
+firebase.initializeApp({
+apiKey:"AIzaSyBwGS8L63sVAP43z2UJ_znUxIoTffE0FDA",
+authDomain:"archivia-1b180.firebaseapp.com",
+projectId:"archivia-1b180",
+storageBucket:"archivia-1b180.firebasestorage.app",
+messagingSenderId:"972141184030",
+appId:"1:972141184030:web:9cb92c2a57a015605d1a0f"
+});
+let mode="inscription";
+function ouvrir(){
+document.getElementById("accueil").style.display="none";
+document.getElementById("compte").style.display="block";
+}
+function basculeur(){
+let inscription = mode==="inscription";
+mode = inscription ? "connexion" : "inscription";
+document.getElementById("titre").textContent = inscription ? "Se connecter" : "Créer un compte";
+document.getElementById("nom").style.display = inscription ? "none" : "block";
+document.getElementById("validateur").textContent = inscription ? "Se connecter" : "Créer mon compte";
+document.getElementById("bascule").textContent = inscription ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter";
+document.getElementById("message").textContent="";
+}
+async function valider(){
+let email=document.getElementById("email").value.trim();
+let mdp=document.getElementById("motdepasse").value;
+let nom=document.getElementById("nom").value.trim();
+let msg=document.getElementById("message");
+msg.style.color="#666"; msg.textContent="Un instant...";
+try{
+if(mode==="inscription"){
+let r=await firebase.auth().createUserWithEmailAndPassword(email,mdp);
+if(nom) await r.user.updateProfile({displayName:nom});
+}else{
+await firebase.auth().signInWithEmailAndPassword(email,mdp);
+}
+}catch(e){
+msg.style.color="red";
+if(e.code==="auth/email-already-in-use") msg.textContent="Cet e-mail a déjà un compte, connecte-toi.";
+else if(e.code==="auth/weak-password") msg.textContent="Mot de passe trop court, 6 caractères minimum.";
+else if(e.code==="auth/invalid-email") msg.textContent="Adresse e-mail invalide.";
+else if(e.code==="auth/invalid-credential") msg.textContent="E-mail ou mot de passe incorrect.";
+else msg.textContent="Erreur : "+e.message;
+}
+}
+function deconnexion(){ firebase.auth().signOut(); }
+firebase.auth().onAuthStateChanged(function(user){
+if(user){
+document.getElementById("accueil").style.display="none";
+document.getElementById("compte").style.display="none";
+document.getElementById("connecte").style.display="block";
+document.getElementById("bienvenue").textContent="Bienvenue "+(user.displayName||user.email)+" 🎉 Tu es connecté.";
+}else{
+document.getElementById("connecte").style.display="none";
+document.getElementById("accueil").style.display="block";
+}
+});
 </script>
 </body>
 </html>
