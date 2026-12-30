@@ -5,56 +5,194 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Archives</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f5f5f7;margin:0;display:flex;justify-content:center;min-height:100vh}
-.carte{background:white;padding:30px 24px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);width:92%;max-width:460px;text-align:center;margin:20px 0;height:fit-content}
-.logo{font-size:50px}
-h1{margin:10px 0}
-p{color:#666}
-input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;font-size:16px}
-.btn{width:100%;padding:14px;background:#0071e3;color:white;border:none;border-radius:12px;font-size:16px;cursor:pointer;margin-top:10px}
-.btn-gris{background:#e8e8ed;color:#333}
-.lien{color:#0071e3;cursor:pointer;margin-top:15px;display:block}
-#message,#messageDoc{margin-top:12px;font-size:14px}
-#compte,#app{display:none}
-.rubriques{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
-.rubrique{padding:16px 8px;background:#f5f5f7;border:2px solid transparent;border-radius:14px;cursor:pointer;font-size:15px}
-.rubrique.actif{border-color:#0071e3;background:#e8f2fd}
-.doc{display:flex;justify-content:space-between;align-items:center;background:#f5f5f7;border-radius:12px;padding:12px;margin:8px 0;text-align:left}
-.doc b{font-size:14px;word-break:break-word}
-.doc small{color:#888;display:block}
-.doc a{color:#0071e3;text-decoration:none;font-size:14px;margin-left:10px;white-space:nowrap}
-.suppr{color:red;cursor:pointer;margin-left:10px}
+*{box-sizing:border-box}
+body{font-family:-apple-system,Arial,sans-serif;background:#eef1f6;margin:0;min-height:100vh}
+.barre{background:linear-gradient(135deg,#1a3a6b,#0071e3);color:white;padding:22px 20px 28px;border-radius:0 0 26px 26px}
+.barre .haut{display:flex;justify-content:space-between;align-items:center}
+.barre h1{margin:0;font-size:26px}
+.barre p{margin:6px 0 0;opacity:.85;font-size:14px}
+.boutons-haut{display:flex;gap:8px}
+.sortie{background:rgba(255,255,255,.2);color:white;border:none;padding:9px 13px;border-radius:20px;font-size:13px;cursor:pointer}
+.contenu{padding:18px;max-width:520px;margin:0 auto}
+.carte{background:white;border-radius:20px;padding:26px 22px;box-shadow:0 8px 24px rgba(0,0,0,.08);margin-top:30px}
+.carte h2{margin-top:0}
+input{width:100%;padding:14px;margin:7px 0;border:1.5px solid #e0e4ec;border-radius:13px;font-size:16px;background:#f8f9fc}
+input:focus{outline:none;border-color:#0071e3;background:white}
+.mdp-zone{position:relative}
+.oeil{position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:19px}
+.btn{width:100%;padding:15px;background:#0071e3;color:white;border:none;border-radius:13px;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn-clair{background:white;color:#0071e3;border:1.5px solid #0071e3}
+.btn-rouge{background:white;color:red;border:1.5px solid #ffc9c9}
+.lien{color:#0071e3;cursor:pointer;display:block;text-align:center;margin-top:16px;font-size:14px}
+#message,#messageDoc,#messageParam,#messageVerrou{margin-top:12px;font-size:14px;text-align:center}
+.recherche{margin-top:-16px;box-shadow:0 6px 18px rgba(0,0,0,.1);background:white;border:none}
+.dossiers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.dossier{background:white;border-radius:18px;padding:20px 16px;box-shadow:0 4px 14px rgba(0,0,0,.06);cursor:pointer}
+.dossier:active{transform:scale(.97)}
+.dossier .icone{font-size:38px}
+.dossier b{display:block;margin-top:10px;font-size:16px}
+.dossier small{color:#8a93a5}
+.dossier.nouveau{border:2px dashed #b9c6dd;background:transparent;box-shadow:none;text-align:center;color:#0071e3}
+.retour{background:none;border:none;color:#0071e3;font-size:16px;cursor:pointer;padding:0;margin-bottom:6px}
+.titre-dossier{font-size:24px;margin:4px 0 14px}
+.sous-rubriques{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.puce{background:white;border:1.5px solid #dfe5ef;padding:9px 15px;border-radius:20px;font-size:14px;cursor:pointer}
+.puce.actif{background:#0071e3;color:white;border-color:#0071e3}
+.puce.ajouter{color:#0071e3;border-style:dashed}
+.ajout{background:white;border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:16px}
+.doc{display:flex;align-items:center;gap:13px;background:white;border-radius:16px;padding:13px;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.doc img{width:52px;height:52px;object-fit:cover;border-radius:11px}
+.doc .pdf{width:52px;height:52px;background:#ffe9e9;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.doc .infos{flex:1;min-width:0}
+.doc b{font-size:15px;word-break:break-word}
+.doc small{color:#8a93a5;display:block;margin-top:2px}
+.doc .ouvrir{color:#0071e3;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.doc .suppr{cursor:pointer;margin-left:8px}
+.vide{text-align:center;color:#8a93a5;padding:34px 10px}
+.vide .gros{font-size:46px;display:block;margin-bottom:10px}
+.param-section{background:white;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:16px}
+.param-section h3{margin-top:0}
+.param-section p{color:#8a93a5;font-size:14px}
+.verrou{text-align:center}
+.verrou .cadenas{font-size:60px}
+.code-input{text-align:center;font-size:26px;letter-spacing:8px}
+#vueApp,#vueDossier,#vueParametres,#vueVerrou,#resultats{display:none}
 </style>
 </head>
 <body>
-<div class="carte">
-<div class="logo">📁</div>
-<h1>Archives</h1>
 
-<div id="accueil">
-<p>Bienvenue dans votre espace personnel.</p>
-<button class="btn" onclick="ouvrir()">Commencer</button>
+<div id="vueAuth">
+<div class="barre">
+<h1>📁 Archives</h1>
+<p>Vos documents importants, en sécurité, rien que pour vous.</p>
 </div>
-
-<div id="compte">
+<div class="contenu">
+<div class="carte">
 <h2 id="titre">Créer un compte</h2>
 <input id="nom" type="text" placeholder="Nom complet">
 <input id="email" type="email" placeholder="Adresse e-mail">
-<input id="motdepasse" type="password" placeholder="Mot de passe">
+<div class="mdp-zone">
+<input id="motdepasse" type="password" placeholder="Mot de passe du compte">
+<span class="oeil" onclick="voirMdp()">👁️</span>
+</div>
 <button class="btn" id="validateur" onclick="valider()">Créer mon compte</button>
+<button class="btn btn-clair" onclick="entrerSansCompte()">Entrer sans compte</button>
 <div id="message"></div>
 <a class="lien" id="bascule" onclick="basculeur()">Déjà un compte ? Se connecter</a>
+<a class="lien" onclick="motDePasseOublie()">Mot de passe oublié ?</a>
+</div>
+</div>
 </div>
 
-<div id="app">
+<div id="vueVerrou">
+<div class="barre">
+<h1>📁 Archives</h1>
+<p>Espace protégé par code VIP</p>
+</div>
+<div class="contenu">
+<div class="carte verrou">
+<div class="cadenas">🔒</div>
+<h2>Entre ton code VIP</h2>
+<p style="color:#8a93a5">Tes documents sont protégés. Entre ton code pour y accéder.</p>
+<input id="codeSaisi" class="code-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+<button class="btn" onclick="deverrouiller()">Ouvrir mes dossiers</button>
+<div id="messageVerrou"></div>
+<a class="lien" onclick="codeOublie()">Code VIP oublié ?</a>
+<a class="lien" onclick="deconnexion()">Se déconnecter du compte</a>
+</div>
+</div>
+</div>
+
+<div id="vueApp">
+<div class="barre">
+<div class="haut">
+<h1>📁 Archives</h1>
+<div class="boutons-haut">
+<button class="sortie" onclick="ouvrirParametres()">⚙️</button>
+<button class="sortie" onclick="deconnexion()">Se déconnecter</button>
+</div>
+</div>
 <p id="bienvenue"></p>
-<input id="recherche" type="text" placeholder="🔍 Rechercher un document..." oninput="afficher()">
-<div class="rubriques" id="rubriques"></div>
+</div>
+<div class="contenu">
+<input id="recherche" class="recherche" type="text" placeholder="🔍 Rechercher un document..." oninput="chercher()">
+<div id="resultats"></div>
+<div class="dossiers" id="dossiers"></div>
+</div>
+</div>
+
+<div id="vueDossier">
+<div class="barre">
+<div class="haut">
+<h1>📁 Archives</h1>
+<div class="boutons-haut">
+<button class="sortie" onclick="ouvrirParametres()">⚙️</button>
+<button class="sortie" onclick="deconnexion()">Se déconnecter</button>
+</div>
+</div>
+<p id="bienvenue2"></p>
+</div>
+<div class="contenu">
+<button class="retour" onclick="retourAccueil()">‹ Mes dossiers</button>
+<div class="titre-dossier" id="titreDossier"></div>
+<div class="sous-rubriques" id="sousRubriques"></div>
+<div class="ajout">
+<b>Ajouter un document ici</b>
+<input id="nomDoc" type="text" placeholder="Nom du document (ex : Acte de naissance)">
 <input id="fichier" type="file" accept="image/*,.pdf">
-<button class="btn" onclick="envoyer()">Ajouter ce document</button>
+<button class="btn" onclick="envoyer()">Ajouter</button>
 <div id="messageDoc"></div>
+</div>
 <div id="liste"></div>
-<button class="btn btn-gris" onclick="deconnexion()">Se déconnecter</button>
+</div>
+</div>
+
+<div id="vueParametres">
+<div class="barre">
+<h1>⚙️ Paramètres</h1>
+<p id="etatCompte"></p>
+</div>
+<div class="contenu">
+<button class="retour" onclick="retourAccueil()">‹ Retour à mes dossiers</button>
+
+<div class="param-section">
+<h3>🔒 Code VIP</h3>
+<p id="etatCodeVip"></p>
+<input id="nouveauCode" class="code-input" type="password" inputmode="numeric" maxlength="6" placeholder="Nouveau code (4 à 6 chiffres)">
+<input id="confirmerCode" class="code-input" type="password" inputmode="numeric" maxlength="6" placeholder="Confirme le code">
+<button class="btn" id="btnCodeVip" onclick="enregistrerCodeVip()">Activer le code VIP</button>
+<button class="btn btn-rouge" id="btnEnleverCode" onclick="enleverCodeVip()">Enlever le code VIP</button>
+</div>
+
+<div class="param-section">
+<h3>Mon profil</h3>
+<input id="paramNom" type="text" placeholder="Nom complet">
+<button class="btn" onclick="changerNom()">Enregistrer le nom</button>
+</div>
+
+<div class="param-section" id="sectionAjouterCompte">
+<h3>Protéger mon espace</h3>
+<p>Tu es entré sans compte. Ajoute un e-mail et un mot de passe pour retrouver tes documents sur un autre téléphone, et pour pouvoir utiliser un code VIP récupérable.</p>
+<input id="paramEmail" type="email" placeholder="Adresse e-mail">
+<input id="paramMdp" type="password" placeholder="Mot de passe du compte (6 caractères minimum)">
+<button class="btn" onclick="ajouterCompte()">Ajouter e-mail et mot de passe</button>
+</div>
+
+<div class="param-section" id="sectionModifierCompte">
+<h3>Compte : e-mail et mot de passe</h3>
+<input id="paramNouvelEmail" type="email" placeholder="Nouvel e-mail">
+<button class="btn" onclick="changerEmail()">Changer l'e-mail</button>
+<input id="paramNouveauMdp" type="password" placeholder="Nouveau mot de passe du compte">
+<button class="btn" onclick="changerMdp()">Changer le mot de passe</button>
+</div>
+
+<div id="messageParam"></div>
+
+<div class="param-section">
+<h3>Session</h3>
+<p>Tu restes connecté automatiquement sur ce téléphone, même après plusieurs jours. Le code VIP, lui, sera demandé à chaque ouverture si tu l'as activé.</p>
+<button class="btn btn-rouge" onclick="deconnexion()">Se déconnecter</button>
+</div>
 </div>
 </div>
 
@@ -70,13 +208,30 @@ storageBucket:"archivia-1b180.firebasestorage.app",
 messagingSenderId:"972141184030",
 appId:"1:972141184030:web:9cb92c2a57a015605d1a0f"
 });
-const db=firebase.firestore();
-let mode="inscription", utilisateur=null, rubriqueActuelle="identite", documents=[];
-const RUBRIQUES={identite:"🪪 Identité",famille:"👨‍👩‍👧 Famille",sante:"🏥 Santé",ecole:"🎓 École et cours",travail:"💼 Travail",autres:"📄 Autres"};
-
-function ouvrir(){
-document.getElementById("accueil").style.display="none";
-document.getElementById("compte").style.display="block";
+const auth=firebase.auth(), db=firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+let mode="inscription", utilisateur=null, dossierActuel=null, sousActuelle="tout";
+let documents=[], dossiersPerso={}, sousRubriques=[];
+let codeVipHash=null, deverrouille=false;
+const DOSSIERS_BASE={
+identite:{nom:"Identité",icone:"🪪"},
+famille:{nom:"Famille",icone:"👨‍👩‍👧"},
+sante:{nom:"Santé",icone:"🏥"},
+ecole:{nom:"École et cours",icone:"🎓"},
+travail:{nom:"Travail",icone:"💼"},
+autres:{nom:"Autres documents",icone:"📄"}
+};
+function infosDossier(cle){
+return DOSSIERS_BASE[cle] || dossiersPerso[cle] || {nom:"Dossier",icone:"📁"};
+}
+async function hacher(texte){
+let donnees=new TextEncoder().encode("archivia-vip-"+texte);
+let tampon=await crypto.subtle.digest("SHA-256",donnees);
+return Array.from(new Uint8Array(tampon)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+}
+function voirMdp(){
+let champ=document.getElementById("motdepasse");
+champ.type = champ.type==="password" ? "text" : "password";
 }
 function basculeur(){
 let inscription = mode==="inscription";
@@ -87,6 +242,14 @@ document.getElementById("validateur").textContent = inscription ? "Se connecter"
 document.getElementById("bascule").textContent = inscription ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter";
 document.getElementById("message").textContent="";
 }
+function erreurAuth(e){
+if(e.code==="auth/email-already-in-use") return "Cet e-mail a déjà un compte, connecte-toi.";
+if(e.code==="auth/weak-password") return "Mot de passe trop court, 6 caractères minimum.";
+if(e.code==="auth/invalid-email") return "Adresse e-mail invalide.";
+if(e.code==="auth/invalid-credential") return "E-mail ou mot de passe incorrect.";
+if(e.code==="auth/operation-not-allowed") return "L'entrée sans compte n'est pas encore activée dans Firebase.";
+return "Erreur : "+e.message;
+}
 async function valider(){
 let email=document.getElementById("email").value.trim();
 let mdp=document.getElementById("motdepasse").value;
@@ -94,166 +257,209 @@ let nom=document.getElementById("nom").value.trim();
 let msg=document.getElementById("message");
 msg.style.color="#666"; msg.textContent="Un instant...";
 try{
+await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 if(mode==="inscription"){
-let r=await firebase.auth().createUserWithEmailAndPassword(email,mdp);
+let r=await auth.createUserWithEmailAndPassword(email,mdp);
 if(nom) await r.user.updateProfile({displayName:nom});
 }else{
-await firebase.auth().signInWithEmailAndPassword(email,mdp);
+await auth.signInWithEmailAndPassword(email,mdp);
 }
-}catch(e){
-msg.style.color="red";
-if(e.code==="auth/email-already-in-use") msg.textContent="Cet e-mail a déjà un compte, connecte-toi.";
-else if(e.code==="auth/weak-password") msg.textContent="Mot de passe trop court, 6 caractères minimum.";
-else if(e.code==="auth/invalid-email") msg.textContent="Adresse e-mail invalide.";
-else if(e.code==="auth/invalid-credential") msg.textContent="E-mail ou mot de passe incorrect.";
-else msg.textContent="Erreur : "+e.message;
+}catch(e){ msg.style.color="red"; msg.textContent=erreurAuth(e); }
 }
+async function entrerSansCompte(){
+let msg=document.getElementById("message");
+msg.style.color="#666"; msg.textContent="Un instant...";
+try{
+await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+await auth.signInAnonymously();
+}catch(e){ msg.style.color="red"; msg.textContent=erreurAuth(e); }
 }
-function deconnexion(){ firebase.auth().signOut(); }
+async function motDePasseOublie(){
+let email=document.getElementById("email").value.trim() || prompt("Entre l'e-mail de ton compte :");
+let msg=document.getElementById("message");
+if(!email) return;
+try{
+await auth.sendPasswordResetEmail(email);
+msg.style.color="green";
+msg.textContent="Un e-mail de récupération a été envoyé à "+email+". Clique sur le lien dedans pour créer un nouveau mot de passe.";
+}catch(e){ msg.style.color="red"; msg.textContent=erreurAuth(e); }
+}
+function deconnexion(){ deverrouille=false; auth.signOut(); }
 function maCollection(){
 return db.collection("users").doc(utilisateur.uid).collection("documents");
 }
-function dessinerRubriques(){
-let zone=document.getElementById("rubriques");
-zone.innerHTML="";
-for(let cle in RUBRIQUES){
-let d=document.createElement("div");
-d.className="rubrique"+(cle===rubriqueActuelle?" actif":"");
-d.textContent=RUBRIQUES[cle];
-d.onclick=function(){ rubriqueActuelle=cle; dessinerRubriques(); afficher(); };
-zone.appendChild(d);
-}
-}
-async function chargerDocuments(){
+
+async function chargerCodeVip(){
 try{
-let resultat=await maCollection().orderBy("date","desc").get();
-documents=resultat.docs.map(function(doc){
-let d=doc.data(); d.id=doc.id; return d;
-});
-}catch(e){ documents=[]; }
-afficher();
+let doc=await maCollection().doc("code-vip").get();
+codeVipHash = doc.exists ? doc.data().hash : null;
+}catch(e){ codeVipHash=null; }
 }
-function afficher(){
-let recherche=document.getElementById("recherche").value.toLowerCase().trim();
-let liste=document.getElementById("liste");
-liste.innerHTML="";
-let visibles=documents.filter(function(d){
-if(recherche) return d.nom.toLowerCase().includes(recherche);
-return d.rubrique===rubriqueActuelle;
-});
-if(visibles.length===0){
-liste.innerHTML="<p>"+(recherche?"Aucun document trouvé.":"Aucun document dans cette rubrique pour le moment.")+"</p>";
-return;
-}
-visibles.forEach(function(d){
-let ligne=document.createElement("div");
-ligne.className="doc";
-let texte=document.createElement("div");
-texte.innerHTML="<b></b><small>"+RUBRIQUES[d.rubrique]+"</small>";
-texte.querySelector("b").textContent=d.nom;
-let actions=document.createElement("div");
-let ouvrirLien=document.createElement("a");
-ouvrirLien.textContent="Ouvrir";
-ouvrirLien.href="#";
-ouvrirLien.onclick=function(ev){
-ev.preventDefault();
-let morceaux=d.contenu.split(",");
-let type=morceaux[0].match(/:(.*?);/)[1];
-let binaire=atob(morceaux[1]);
-let octets=new Uint8Array(binaire.length);
-for(let i=0;i<binaire.length;i++) octets[i]=binaire.charCodeAt(i);
-let url=URL.createObjectURL(new Blob([octets],{type:type}));
-window.open(url,"_blank");
-};
-let suppr=document.createElement("span");
-suppr.className="suppr";
-suppr.textContent="🗑️";
-suppr.onclick=async function(){
-if(confirm("Supprimer "+d.nom+" ?")){
-await maCollection().doc(d.id).delete();
-chargerDocuments();
-}
-};
-actions.appendChild(ouvrirLien);
-actions.appendChild(suppr);
-ligne.appendChild(texte);
-ligne.appendChild(actions);
-liste.appendChild(ligne);
-});
-}
-function lireFichier(fichier){
-return new Promise(function(resolve,reject){
-let lecteur=new FileReader();
-lecteur.onload=function(){ resolve(lecteur.result); };
-lecteur.onerror=reject;
-lecteur.readAsDataURL(fichier);
-});
-}
-function compresserImage(dataUrl){
-return new Promise(function(resolve){
-let img=new Image();
-img.onload=function(){
-let max=1600;
-let echelle=Math.min(1,max/Math.max(img.width,img.height));
-let canvas=document.createElement("canvas");
-canvas.width=img.width*echelle;
-canvas.height=img.height*echelle;
-canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-resolve(canvas.toDataURL("image/jpeg",0.8));
-};
-img.src=dataUrl;
-});
-}
-async function envoyer(){
-let champ=document.getElementById("fichier");
-let msg=document.getElementById("messageDoc");
-if(champ.files.length===0){
+async function deverrouiller(){
+let code=document.getElementById("codeSaisi").value.trim();
+let msg=document.getElementById("messageVerrou");
+if(await hacher(code)===codeVipHash){
+deverrouille=true;
+document.getElementById("codeSaisi").value="";
+afficherApp();
+}else{
 msg.style.color="red";
-msg.textContent="Choisis d'abord un document.";
+msg.textContent="Code incorrect, réessaie.";
+}
+}
+async function codeOublie(){
+let msg=document.getElementById("messageVerrou");
+if(utilisateur.isAnonymous){
+msg.style.color="red";
+msg.textContent="Sans compte, le code ne peut pas être récupéré. Déconnecte-toi et connecte-toi avec ton compte.";
 return;
 }
-let fichier=champ.files[0];
-msg.style.color="#666";
-msg.textContent="Envoi en cours...";
+let mdp=prompt("Pour récupérer l'accès, entre le mot de passe de ton compte ("+utilisateur.email+") :");
+if(!mdp) return;
 try{
-let contenu=await lireFichier(fichier);
-if(fichier.type.startsWith("image/")){
-contenu=await compresserImage(contenu);
-}
-if(contenu.length>950000){
-msg.style.color="red";
-msg.textContent="Ce document est trop lourd pour le moment (PDF de plus de 700 Ko environ).";
-return;
-}
-await maCollection().add({
-nom:fichier.name,
-rubrique:rubriqueActuelle,
-contenu:contenu,
-date:Date.now()
-});
-msg.style.color="green";
-msg.textContent="Document ajouté dans "+RUBRIQUES[rubriqueActuelle]+" ✅";
-champ.value="";
-chargerDocuments();
+let identifiant=firebase.auth.EmailAuthProvider.credential(utilisateur.email,mdp);
+await utilisateur.reauthenticateWithCredential(identifiant);
+await maCollection().doc("code-vip").delete();
+codeVipHash=null;
+deverrouille=true;
+afficherApp();
+alert("Identité confirmée ✅ Ton ancien code VIP a été enlevé. Tu peux en créer un nouveau dans les Paramètres ⚙️");
 }catch(e){
 msg.style.color="red";
-msg.textContent="Erreur d'envoi : "+e.message;
+msg.textContent="Mot de passe du compte incorrect.";
 }
 }
-firebase.auth().onAuthStateChanged(function(user){
-utilisateur=user;
-if(user){
-document.getElementById("accueil").style.display="none";
-document.getElementById("compte").style.display="none";
-document.getElementById("app").style.display="block";
-document.getElementById("bienvenue").textContent="Bienvenue "+(user.displayName||user.email);
-dessinerRubriques();
-chargerDocuments();
-}else{
-document.getElementById("app").style.display="none";
-document.getElementById("accueil").style.display="block";
+async function enregistrerCodeVip(){
+if(utilisateur.isAnonymous){
+messageParam("Ajoute d'abord un compte ci-dessous, sinon ton code VIP ne pourra pas être récupéré si tu l'oublies.",false);
+return;
 }
+let code=document.getElementById("nouveauCode").value.trim();
+let confirmation=document.getElementById("confirmerCode").value.trim();
+if(!/^\d{4,6}$/.test(code)){
+messageParam("Le code VIP doit contenir 4 à 6 chiffres.",false);
+return;
+}
+if(code!==confirmation){
+messageParam("Les deux codes ne sont pas identiques.",false);
+return;
+}
+if(codeVipHash){
+let actuel=prompt("Entre ton code VIP actuel pour le changer :");
+if(!actuel || await hacher(actuel)!==codeVipHash){
+messageParam("Code actuel incorrect.",false);
+return;
+}
+}
+codeVipHash=await hacher(code);
+await maCollection().doc("code-vip").set({type:"codeVip",hash:codeVipHash,date:Date.now()});
+document.getElementById("nouveauCode").value="";
+document.getElementById("confirmerCode").value="";
+messageParam("Code VIP enregistré 🔒 Il sera demandé à chaque ouverture de l'application.",true);
+majEtatCodeVip();
+}
+async function enleverCodeVip(){
+if(!codeVipHash) return;
+let actuel=prompt("Entre ton code VIP actuel pour l'enlever :");
+if(!actuel || await hacher(actuel)!==codeVipHash){
+messageParam("Code incorrect, le code VIP reste actif.",false);
+return;
+}
+await maCollection().doc("code-vip").delete();
+codeVipHash=null;
+messageParam("Code VIP enlevé. L'application s'ouvrira directement sur tes dossiers.",true);
+majEtatCodeVip();
+}
+function majEtatCodeVip(){
+document.getElementById("etatCodeVip").textContent = codeVipHash
+? "Ton code VIP est actif : il est demandé à chaque ouverture. Tu peux le changer ou l'enlever ici."
+: "Aucun code VIP pour le moment. Si tu en mets un, il sera demandé avant de voir tes dossiers, à chaque ouverture.";
+document.getElementById("btnCodeVip").textContent = codeVipHash ? "Changer le code VIP" : "Activer le code VIP";
+document.getElementById("btnEnleverCode").style.display = codeVipHash ? "block" : "none";
+}
+
+async function chargerTout(){
+documents=[]; dossiersPerso={}; sousRubriques=[];
+try{
+let resultat=await maCollection().orderBy("date","desc").get();
+resultat.docs.forEach(function(doc){
+let d=doc.data(); d.id=doc.id;
+if(d.type==="rubrique") dossiersPerso[d.id]={nom:d.nom,icone:"📁"};
+else if(d.type==="sousRubrique") sousRubriques.push(d);
+else if(d.type==="codeVip"){}
+else documents.push(d);
 });
-</script>
-</body>
-</html>
+sousRubriques.reverse();
+}catch(e){}
+dessinerDossiers();
+if(dossierActuel){ dessinerSousRubriques(); afficherDossier(); }
+}
+function dessinerDossiers(){
+let zone=document.getElementById("dossiers");
+zone.innerHTML="";
+let toutes=Object.assign({},DOSSIERS_BASE,dossiersPerso);
+for(let cle in toutes){
+let nombre=documents.filter(function(d){return d.rubrique===cle;}).length;
+let carte=document.createElement("div");
+carte.className="dossier";
+carte.innerHTML='<span class="icone">'+toutes[cle].icone+'</span><b></b><small>'+nombre+(nombre>1?" documents":" document")+'</small>';
+carte.querySelector("b").textContent=toutes[cle].nom;
+carte.onclick=(function(c){return function(){ouvrirDossier(c);};})(cle);
+zone.appendChild(carte);
+}
+let nouveau=document.createElement("div");
+nouveau.className="dossier nouveau";
+nouveau.innerHTML='<span class="icone">➕</span><b>Nouveau dossier</b><small>Crée ta propre rubrique</small>';
+nouveau.onclick=creerDossier;
+zone.appendChild(nouveau);
+}
+async function creerDossier(){
+let nom=prompt("Nom de ta nouvelle rubrique :");
+if(!nom || !nom.trim()) return;
+await maCollection().add({type:"rubrique",nom:nom.trim(),date:Date.now()});
+chargerTout();
+}
+function ouvrirDossier(cle){
+dossierActuel=cle;
+sousActuelle="tout";
+document.getElementById("vueApp").style.display="none";
+document.getElementById("vueParametres").style.display="none";
+document.getElementById("vueDossier").style.display="block";
+let infos=infosDossier(cle);
+document.getElementById("titreDossier").textContent=infos.icone+" "+infos.nom;
+document.getElementById("messageDoc").textContent="";
+dessinerSousRubriques();
+afficherDossier();
+window.scrollTo(0,0);
+}
+function dessinerSousRubriques(){
+let zone=document.getElementById("sousRubriques");
+zone.innerHTML="";
+let puceTout=document.createElement("button");
+puceTout.className="puce"+(sousActuelle==="tout"?" actif":"");
+puceTout.textContent="Tout";
+puceTout.onclick=function(){ sousActuelle="tout"; dessinerSousRubriques(); afficherDossier(); };
+zone.appendChild(puceTout);
+sousRubriques.filter(function(s){return s.rubrique===dossierActuel;}).forEach(function(s){
+let puce=document.createElement("button");
+puce.className="puce"+(sousActuelle===s.id?" actif":"");
+puce.textContent=s.nom;
+puce.onclick=function(){ sousActuelle=s.id; dessinerSousRubriques(); afficherDossier(); };
+zone.appendChild(puce);
+});
+let ajouter=document.createElement("button");
+ajouter.className="puce ajouter";
+ajouter.textContent="➕ Sous-rubrique";
+ajouter.onclick=creerSousRubrique;
+zone.appendChild(ajouter);
+}
+async function creerSousRubrique(){
+let nom=prompt("Nom de la sous-rubrique :");
+if(!nom || !nom.trim()) return;
+let ref=await maCollection().add({type:"sousRubrique",nom:nom.trim(),rubrique:dossierActuel,date:Date.now()});
+sousActuelle=ref.id;
+chargerTout();
+}
+function retourAccueil(){
+dossierActuel=null;
+document.getEle
