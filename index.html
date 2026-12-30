@@ -5,16 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Archives</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f5f5f7;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
-.carte{background:white;padding:40px 30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);width:90%;max-width:380px;text-align:center}
+body{font-family:Arial,sans-serif;background:#f5f5f7;margin:0;display:flex;justify-content:center;min-height:100vh}
+.carte{background:white;padding:30px 24px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);width:92%;max-width:460px;text-align:center;margin:20px 0;height:fit-content}
 .logo{font-size:50px}
 h1{margin:10px 0}
 p{color:#666}
 input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;font-size:16px}
 .btn{width:100%;padding:14px;background:#0071e3;color:white;border:none;border-radius:12px;font-size:16px;cursor:pointer;margin-top:10px}
+.btn-gris{background:#e8e8ed;color:#333}
 .lien{color:#0071e3;cursor:pointer;margin-top:15px;display:block}
-#message{margin-top:15px;font-size:14px}
-#compte{display:none}
+#message,#messageDoc{margin-top:12px;font-size:14px}
+#compte,#app{display:none}
+.rubriques{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.rubrique{padding:16px 8px;background:#f5f5f7;border:2px solid transparent;border-radius:14px;cursor:pointer;font-size:15px}
+.rubrique.actif{border-color:#0071e3;background:#e8f2fd}
+.doc{display:flex;justify-content:space-between;align-items:center;background:#f5f5f7;border-radius:12px;padding:12px;margin:8px 0;text-align:left}
+.doc b{font-size:14px;word-break:break-word}
+.doc small{color:#888;display:block}
+.doc a{color:#0071e3;text-decoration:none;font-size:14px;margin-left:10px;white-space:nowrap}
+.suppr{color:red;cursor:pointer;margin-left:10px}
 </style>
 </head>
 <body>
@@ -37,14 +46,21 @@ input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:1
 <a class="lien" id="bascule" onclick="basculeur()">Déjà un compte ? Se connecter</a>
 </div>
 
-<div id="connecte" style="display:none">
+<div id="app">
 <p id="bienvenue"></p>
-<button class="btn" onclick="deconnexion()">Se déconnecter</button>
+<input id="recherche" type="text" placeholder="🔍 Rechercher un document..." oninput="afficher()">
+<div class="rubriques" id="rubriques"></div>
+<input id="fichier" type="file" accept="image/*,.pdf">
+<button class="btn" onclick="envoyer()">Ajouter ce document</button>
+<div id="messageDoc"></div>
+<div id="liste"></div>
+<button class="btn btn-gris" onclick="deconnexion()">Se déconnecter</button>
 </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
 apiKey:"AIzaSyBwGS8L63sVAP43z2UJ_znUxIoTffE0FDA",
@@ -54,7 +70,10 @@ storageBucket:"archivia-1b180.firebasestorage.app",
 messagingSenderId:"972141184030",
 appId:"1:972141184030:web:9cb92c2a57a015605d1a0f"
 });
-let mode="inscription";
+const db=firebase.firestore();
+let mode="inscription", utilisateur=null, rubriqueActuelle="identite", documents=[];
+const RUBRIQUES={identite:"🪪 Identité",famille:"👨‍👩‍👧 Famille",sante:"🏥 Santé",ecole:"🎓 École et cours",travail:"💼 Travail",autres:"📄 Autres"};
+
 function ouvrir(){
 document.getElementById("accueil").style.display="none";
 document.getElementById("compte").style.display="block";
@@ -91,14 +110,147 @@ else msg.textContent="Erreur : "+e.message;
 }
 }
 function deconnexion(){ firebase.auth().signOut(); }
+function maCollection(){
+return db.collection("users").doc(utilisateur.uid).collection("documents");
+}
+function dessinerRubriques(){
+let zone=document.getElementById("rubriques");
+zone.innerHTML="";
+for(let cle in RUBRIQUES){
+let d=document.createElement("div");
+d.className="rubrique"+(cle===rubriqueActuelle?" actif":"");
+d.textContent=RUBRIQUES[cle];
+d.onclick=function(){ rubriqueActuelle=cle; dessinerRubriques(); afficher(); };
+zone.appendChild(d);
+}
+}
+async function chargerDocuments(){
+try{
+let resultat=await maCollection().orderBy("date","desc").get();
+documents=resultat.docs.map(function(doc){
+let d=doc.data(); d.id=doc.id; return d;
+});
+}catch(e){ documents=[]; }
+afficher();
+}
+function afficher(){
+let recherche=document.getElementById("recherche").value.toLowerCase().trim();
+let liste=document.getElementById("liste");
+liste.innerHTML="";
+let visibles=documents.filter(function(d){
+if(recherche) return d.nom.toLowerCase().includes(recherche);
+return d.rubrique===rubriqueActuelle;
+});
+if(visibles.length===0){
+liste.innerHTML="<p>"+(recherche?"Aucun document trouvé.":"Aucun document dans cette rubrique pour le moment.")+"</p>";
+return;
+}
+visibles.forEach(function(d){
+let ligne=document.createElement("div");
+ligne.className="doc";
+let texte=document.createElement("div");
+texte.innerHTML="<b></b><small>"+RUBRIQUES[d.rubrique]+"</small>";
+texte.querySelector("b").textContent=d.nom;
+let actions=document.createElement("div");
+let ouvrirLien=document.createElement("a");
+ouvrirLien.textContent="Ouvrir";
+ouvrirLien.href="#";
+ouvrirLien.onclick=function(ev){
+ev.preventDefault();
+let morceaux=d.contenu.split(",");
+let type=morceaux[0].match(/:(.*?);/)[1];
+let binaire=atob(morceaux[1]);
+let octets=new Uint8Array(binaire.length);
+for(let i=0;i<binaire.length;i++) octets[i]=binaire.charCodeAt(i);
+let url=URL.createObjectURL(new Blob([octets],{type:type}));
+window.open(url,"_blank");
+};
+let suppr=document.createElement("span");
+suppr.className="suppr";
+suppr.textContent="🗑️";
+suppr.onclick=async function(){
+if(confirm("Supprimer "+d.nom+" ?")){
+await maCollection().doc(d.id).delete();
+chargerDocuments();
+}
+};
+actions.appendChild(ouvrirLien);
+actions.appendChild(suppr);
+ligne.appendChild(texte);
+ligne.appendChild(actions);
+liste.appendChild(ligne);
+});
+}
+function lireFichier(fichier){
+return new Promise(function(resolve,reject){
+let lecteur=new FileReader();
+lecteur.onload=function(){ resolve(lecteur.result); };
+lecteur.onerror=reject;
+lecteur.readAsDataURL(fichier);
+});
+}
+function compresserImage(dataUrl){
+return new Promise(function(resolve){
+let img=new Image();
+img.onload=function(){
+let max=1600;
+let echelle=Math.min(1,max/Math.max(img.width,img.height));
+let canvas=document.createElement("canvas");
+canvas.width=img.width*echelle;
+canvas.height=img.height*echelle;
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+resolve(canvas.toDataURL("image/jpeg",0.8));
+};
+img.src=dataUrl;
+});
+}
+async function envoyer(){
+let champ=document.getElementById("fichier");
+let msg=document.getElementById("messageDoc");
+if(champ.files.length===0){
+msg.style.color="red";
+msg.textContent="Choisis d'abord un document.";
+return;
+}
+let fichier=champ.files[0];
+msg.style.color="#666";
+msg.textContent="Envoi en cours...";
+try{
+let contenu=await lireFichier(fichier);
+if(fichier.type.startsWith("image/")){
+contenu=await compresserImage(contenu);
+}
+if(contenu.length>950000){
+msg.style.color="red";
+msg.textContent="Ce document est trop lourd pour le moment (PDF de plus de 700 Ko environ).";
+return;
+}
+await maCollection().add({
+nom:fichier.name,
+rubrique:rubriqueActuelle,
+contenu:contenu,
+date:Date.now()
+});
+msg.style.color="green";
+msg.textContent="Document ajouté dans "+RUBRIQUES[rubriqueActuelle]+" ✅";
+champ.value="";
+chargerDocuments();
+}catch(e){
+msg.style.color="red";
+msg.textContent="Erreur d'envoi : "+e.message;
+}
+}
 firebase.auth().onAuthStateChanged(function(user){
+utilisateur=user;
 if(user){
 document.getElementById("accueil").style.display="none";
 document.getElementById("compte").style.display="none";
-document.getElementById("connecte").style.display="block";
-document.getElementById("bienvenue").textContent="Bienvenue "+(user.displayName||user.email)+" 🎉 Tu es connecté.";
+document.getElementById("app").style.display="block";
+document.getElementById("bienvenue").textContent="Bienvenue "+(user.displayName||user.email);
+dessinerRubriques();
+chargerDocuments();
 }else{
-document.getElementById("connecte").style.display="none";
+document.getElementById("app").style.display="none";
 document.getElementById("accueil").style.display="block";
 }
 });
